@@ -44,7 +44,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "build:web": "expo export --platform web",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p store/screenshots",
     "lint": "expo lint",
     "deploy:web": "scripts/deploy-web.sh"
   },
