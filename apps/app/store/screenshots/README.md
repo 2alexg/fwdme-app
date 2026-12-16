@@ -13,16 +13,25 @@ Five phone screenshots per language (English and Hebrew), taken on a real phone 
 
 Captions are in `captions.json`, demo content in `demo.json`.
 
-## One-time setup (on the computer the phone is plugged into)
+## Where it runs
 
-1. **Tools:** `adb` (Android platform-tools), Java 17+, Maestro 2.7 or newer
-   (`curl -fsSL https://get.maestro.mobile.dev | bash`, older versions can't type Hebrew),
-   Node and pnpm, and a checkout of this repo with `pnpm install` done.
-2. **Phone:** Developer options → USB debugging on; plug it in and accept the prompt; `adb devices`
-   should list it. Install a current Fwd:Me build.
-3. **Demo account:** create an account in the app just for this, for example `demo@fwdme.click`.
-   The same account can be the Play review login. **Every run deletes all of its scraps and boards.**
-   Stay signed in to it on the phone.
+- **On the Linux VM (no phone):** an Android emulator (Pixel 7, Android 15, 1080 × 2400).
+  One-time: `store/screenshots/setup-emulator.sh` (Java, Android SDK in `~/android-sdk`, the
+  `fwdme` emulator, Maestro in `~/.maestro`). It needs `/dev/kvm`: on Google Cloud, turn on nested
+  virtualization for the VM (Intel machine types such as N4, not E2):
+  `gcloud compute instances export VM --zone=ZONE --destination=vm.yaml`, add
+  `advancedMachineFeatures: {enableNestedVirtualization: true}`, then
+  `gcloud compute instances update-from-file VM --zone=ZONE --source=vm.yaml --most-disruptive-allowed-action=RESTART`.
+  `capture.sh` starts the emulator when no phone is connected and stops it afterwards; it signs in
+  to the demo account by itself. Install or update the app with `APK=path/to/build.apk`
+  (a preview build's `.apk` from EAS).
+- **On a real phone over USB:** `adb`, Java 17+, Maestro 2.7 or newer (older versions can't type
+  Hebrew), Node and pnpm on that computer. USB debugging on, a current Fwd:Me build installed.
+  The flows tap the sign-in fields by position for a 1080 × 2400 screen, so sign in to the demo
+  account on the phone yourself first.
+
+**Demo account:** an account just for this, for example `demo@fwdme.click`. The same account can be
+the Play review login. **Every run deletes all of its scraps and boards.**
 
 ## Taking the screenshots
 
@@ -31,6 +40,7 @@ From `apps/app`:
 ```sh
 DEMO_EMAIL=demo@fwdme.click DEMO_PASSWORD=… store/screenshots/capture.sh        # he, then en
 DEMO_EMAIL=… DEMO_PASSWORD=… store/screenshots/capture.sh en                      # one language
+APK=~/android-sdk/apks/fwdme.apk DEMO_EMAIL=… DEMO_PASSWORD=… store/screenshots/capture.sh  # install first
 ```
 
 For each language this:
@@ -40,11 +50,13 @@ For each language this:
    every link is organized, and names any link the worker couldn't read, so you can swap it.
 2. turns on Android's status bar demo mode (12:00, full battery, no notifications),
 3. drives the app through `flows/capture.yaml` (library, scrap, search, boards),
-4. shares `demo.json`'s `share` link into the app and catches the "Saved to Fwd:Me" screen
-   (`flows/share.yaml`). That screen closes itself after 4 seconds. If it's missed, rerun with
-   `SHARE_DELAY=25` (seconds to wait for Maestro to start before sharing).
+4. shares `demo.json`'s `share` link into the app from the home screen and catches the
+   "Saved to Fwd:Me" screen. It closes itself 4 seconds after saving, too fast for Maestro on the
+   emulator, so the script takes screenshots back to back and `pick-share-frame.cjs` keeps the
+   one that shows it.
 
-Raw screenshots land in `store/screenshots/raw/<lang>/` (gitignored).
+Raw screenshots land in `store/screenshots/raw/<lang>/` (gitignored). If Docker is installed,
+`capture.sh` frames them right away (next section).
 
 ## Framing
 

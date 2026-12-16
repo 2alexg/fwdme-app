@@ -74,6 +74,7 @@ async function main() {
     if (!waiting.length) {
       for (const s of failed) console.warn(`couldn't organize ${s.original_url}: swap it in demo.json`);
       console.log(`organized ${scraps.length - failed.length} of ${scraps.length}`);
+      await waitForSearch(scraps.filter((s) => s.item.status === 'ready').map((s) => s.item.id));
       break;
     }
     if (Date.now() > deadline) throw new Error(`still organizing after 3 minutes: ${waiting.map((s) => s.original_url).join(', ')}`);
@@ -85,3 +86,16 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
+/** Search by meaning needs each link's embedding, made a little after it's organized. */
+async function waitForSearch(itemIds: string[]) {
+  const deadline = Date.now() + 5 * 60_000;
+  for (;;) {
+    const { data, error } = await db.from('items').select('id, embedded_at').in('id', itemIds);
+    if (error) throw error;
+    const missing = itemIds.length - data.filter((i) => i.embedded_at).length;
+    if (!missing) return console.log('all links searchable by meaning');
+    if (Date.now() > deadline) return console.warn(`${missing} links still not searchable by meaning; the search screenshot may come out empty`);
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+}

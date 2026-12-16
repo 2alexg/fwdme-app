@@ -1,0 +1,13 @@
+# Signs in to the demo account. Used by capture.yaml when the app starts signed out
+# (a fresh emulator). The fields have no labels to tap by, so this taps where they
+# are on a 1080 x 2400 screen (the Pixel 7 emulator capture.sh creates).
+appId: app.fwdme.mobile
+---
+- tapOn:
+    point: 50%,32%
+- inputText: ${DEMO_EMAIL}
+- tapOn:
+    point: 50%,41%
+- inputText: ${DEMO_PASSWORD}
+- hideKeyboard
+- tapOn: Sign in|התחברות

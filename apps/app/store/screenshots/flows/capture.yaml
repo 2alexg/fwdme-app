@@ -8,6 +8,13 @@ name: Store screenshots
 - stopApp
 - launchApp
 - extendedWaitUntil:
+    visible: ${SAVE_LINK}|Sign in|התחברות
+    timeout: 45000
+- runFlow:
+    when:
+      visible: Sign in|התחברות
+    file: sign-in.yaml
+- extendedWaitUntil:
     visible: ${SAVE_LINK}
     timeout: 45000
 - stopApp
@@ -40,7 +47,7 @@ name: Store screenshots
 - extendedWaitUntil:
     visible: ${SEARCH_EXPECT}
     timeout: 15000
-  optional: true
+    optional: true
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: 04-search
