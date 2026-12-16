@@ -6,17 +6,32 @@
 // Android hands the original share to the app again when it brings back the
 // task the share opened (from Recents, or from the launcher after the app was
 // closed in the background). clear() remembers the last share it handled,
-// and that share is ignored when it comes back, so reopening the app shows
-// the library instead of the share screen again.
+// and that share is ignored when Android hands it back, so reopening the app
+// shows the library instead of the share screen again. The share-origin
+// module (modules/share-origin) tells such a hand-back from the user sharing
+// the same thing again, which shows the share screen as usual.
 import { shareKey, type IncomingShare } from '@fwdme/core';
 import { clearSharedPayloads, getSharedPayloads } from 'expo-sharing';
 import * as Linking from 'expo-linking';
+import { requireOptionalNativeModule } from 'expo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import type { PendingShare } from './incoming-share';
 import { authStorage } from './storage';
 
 const HANDLED_KEY = 'fwdme.lastHandledShare';
+
+// Android only; without it (iOS, or a build from before it) every share that
+// matches the last handled one counts as handed back.
+const shareOrigin = requireOptionalNativeModule<{ isFreshShare(): boolean }>('ShareOrigin');
+
+function isFresh(): boolean {
+  try {
+    return shareOrigin?.isFreshShare() ?? false;
+  } catch {
+    return false;
+  }
+}
 
 function handledKey(): string | null {
   try {
@@ -41,7 +56,7 @@ function read(): IncomingShare[] {
   } catch {
     return [];
   }
-  if (payloads.length > 0 && shareKey(payloads) === handledKey()) {
+  if (payloads.length > 0 && !isFresh() && shareKey(payloads) === handledKey()) {
     clearNative();
     return [];
   }

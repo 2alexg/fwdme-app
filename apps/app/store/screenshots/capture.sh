@@ -107,8 +107,8 @@ for lang in "${langs[@]}"; do
   adb shell am force-stop app.fwdme.mobile
   adb shell input keyevent KEYCODE_HOME
   sleep 2
-  # Fwd:Me ignores a share identical to the last one it handled (Android hands a share back
-  # when the app is reopened), so make each one unique; the app strips utm_ when saving.
+  # Builds before the share-origin module ignore a share identical to the last one they
+  # handled, so make each one unique; the app strips utm_ when saving.
   share_url="$(node -p 'require("./store/screenshots/demo.json").share')?utm_source=store-shot-$lang-$(date +%s)"
   adb shell am start -a android.intent.action.SEND -t text/plain \
     --es android.intent.extra.TEXT "'$share_url'" -p app.fwdme.mobile >/dev/null
