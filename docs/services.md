@@ -13,7 +13,7 @@ real places each value lives, so this page doubles as a checklist when something
 | **Voyage AI** | Embeddings for "Similar ideas" search and related scraps | ✅ | ✅ | Keyword search still works; meaning-based results disappear |
 | **Sentry** (org `fwdme`, project `fwdme-app`, EU region) | Crash reports; source maps uploaded during builds | ✅ | ✅ | App works; crashes go unreported. Builds fail if the auth token is revoked |
 | **Expo / EAS** (project `@fwdme4s-team/fwdme`) | Cloud builds, signing credentials, store submission, web hosting | ✅ | ✅ | Running apps are fine; no new builds, and the privacy/deletion pages go offline |
-| **Google Play Console** | Distributes the Android app (internal testing, later public) | ✅ | | No Android releases |
+| **Google Play Console** | Distributes the Android app (closed testing, later public) | ✅ | | No Android releases |
 | **Apple Developer Program + App Store Connect** (team `T2KF7HWCXN`) | Signing, TestFlight, App Store | | ✅ | No iOS builds or releases |
 | **GitHub** (`2alexg/fwdme-app`) | Source code and pull requests | ✅ | ✅ | Development only; running apps are not affected |
 | **Domain `fwdme.click` + email** | Contact address `support@fwdme.click` in the stores and privacy policy | ✅ | ✅ | Store review and users can't reach you |
@@ -72,7 +72,7 @@ They must stay online for the store listings to remain valid.
 | --- | --- | --- |
 | **EAS Build** | Builds the APK (`preview`) and AAB (`production`); stores the upload keystore | Builds the IPA; stores the distribution certificate and provisioning profiles for the app and the share extension |
 | **EAS environment variables** | `SENTRY_AUTH_TOKEN` (secret, preview + production) for source map upload | same |
-| **EAS Submit** | Uploads to Play's internal track as a draft, using the Google Play service account key stored in EAS credentials | Uploads to TestFlight, using App Store Connect credentials |
+| **EAS Submit** | Uploads to Play's closed testing track (`alpha`) as a draft, using the Google Play service account key stored in EAS credentials | Uploads to TestFlight, using App Store Connect credentials |
 | **Store account** | Google Play Console developer account; Google Cloud project for the service account | Apple Developer Program membership (yearly fee); App Group `group.app.fwdme.mobile`; bundle id `app.fwdme.mobile` |
 
 ## Differences between Android and iOS
